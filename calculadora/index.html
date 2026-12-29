@@ -1,0 +1,86 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Calculadora da parceria</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6ef;color:#382118;font:16px/1.55 system-ui,sans-serif}main{max-width:950px;margin:auto;padding:36px 28px}header,.line,label{display:flex;justify-content:space-between;align-items:center;gap:10px}header{border-bottom:1px solid #d9c5ae;padding-bottom:16px}header strong{font:23px Georgia}small,header span{font-size:12px;font-weight:650;letter-spacing:1.5px;text-transform:uppercase;color:#93512e}h1,h2{font:normal 46px/1.1 Georgia,serif;margin:28px 0 14px;letter-spacing:-1px}h2{font-size:30px}p{margin:12px 0}section{margin:26px 0;padding:25px;background:white;border:1px solid #e6d8ca;border-radius:17px}section h1{margin:0;font-size:34px}.grid{display:grid;grid-template-columns:1fr 1.18fr;gap:24px;margin-top:18px}.field{margin-bottom:10px}label{font-size:14px;font-weight:600}input{accent-color:#ac5529;cursor:pointer}input[type=text]{width:103px;padding:6px 8px;background:#fffaf3;border:1px solid #d8bfaa;border-radius:7px;text-align:right;color:inherit;font:600 16px system-ui;cursor:text}input[type=range]{width:100%;margin:6px 0 0}button{background:white;border:1px solid #d8bfaa;color:#804323;border-radius:7px;padding:8px 11px;cursor:pointer;font-weight:600}aside{background:#42251d;color:#fffbf1;border-radius:12px;padding:22px;min-width:0}aside small{color:#ffcca3}output{display:block;font:36px/1.3 Georgia;color:#ffd1a8;margin:3px 0 10px;overflow-wrap:anywhere}.line{font-size:14px;padding:7px 0;border-bottom:1px solid #ffffff35;flex-wrap:wrap}.line b{font-variant-numeric:tabular-nums}aside p,.note{font-size:14px;color:#6e584b}aside p{color:#f4dcca}aside .total{font-weight:700;border:none;font-size:16px}footer{border-top:1px solid #d9c5ae;margin-top:24px;padding-top:18px}footer strong{font:24px Georgia}#error{color:#972d23}noscript{color:#962f1d}
+@media(max-width:740px){main{padding:20px 15px}section h1{font-size:28px}header span{font-size:10px;text-align:right}section{padding:15px}.grid{grid-template-columns:1fr;gap:10px}aside{padding:16px}output{font-size:31px}h2{font-size:26px}}
+@media print{@page{size:A4;margin:12mm}*{print-color-adjust:exact}main{padding:0}body{font-size:12px;background:white}section{padding:12px;margin:12px 0}h1{font-size:30px;margin:14px 0}h2{font-size:22px;margin:14px 0 6px}input[type=range],button,.help{display:none}.grid{grid-template-columns:1fr 1.15fr}aside{padding:12px}.line,.note,aside p,label{font-size:11px;padding:4px 0}output{font-size:24px}.field{margin:0}p{margin:6px 0}footer{margin-top:12px;padding-top:8px}}
+
+.preview{padding:14px;background:#fff6e9;border-radius:12px;margin-bottom:18px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:8px 1px;border-bottom:1px solid #e3cebb;font-size:clamp(11px,3.1vw,15px)}
+td:first-child,th:first-child{text-align:left}
+.help,#reset,.active .preview{display:none}
+.active .help{display:inline}
+.active #reset{display:inline-block;min-height:44px}
+input:disabled{opacity:1;color:#462712;-webkit-text-fill-color:#462712}
+@media(max-width:740px){.grid{display:block}aside{margin-top:16px}input[type=range]{height:30px;margin:0}input[type=text]{min-height:40px}label{gap:4px}.field{margin-bottom:5px}}
+@media print{.active #reset,.active .help,.preview{display:none}}
+
+.quick,.mobile{display:none}.active .quick{display:flex;gap:5px;margin-bottom:14px}.quick button{padding:0;flex:1;min-height:42px;font-size:15px}.quick button:active{background:#ffe5cc}
+input[type=range]{touch-action:pan-y;min-height:32px;display:block}
+input[type=range]::-webkit-slider-thumb{transform:scale(1.35)}
+@media screen and (max-width:740px){
+.active .mobile{position:sticky;top:4px;display:flex;justify-content:space-between;z-index:2;background:#42251d;color:white;padding:10px 12px;border-radius:12px;font-size:12px;gap:6px}
+.mobile b{display:block;font-size:clamp(14px,4vw,17px);color:#ffdaae;overflow-wrap:anywhere}.mobile span:last-child{text-align:right}
+input[type=range]{height:42px}.field{margin-bottom:8px}section{padding:14px}input{scroll-margin-top:90px}}
+@media print{.active .quick,input[type=range]{display:none}}
+</style></head><body>
+<main>
+<header><strong>Ananda Barros</strong><span>Calculadora da parceria</span></header>
+<section id="simular">
+<h1>Quanto vocês receberiam?</h1>
+<p class="note">Valores fictícios para simulação, considerando uma unidade por venda. <span class="help">Vocês podem arrastar os controles ou digitar novos valores. Ao alterar a margem, o preço de venda acompanha a mudança e vice-versa.</span></p>
+<noscript><p>Para usar a calculadora, abra esta página em um navegador com JavaScript ativado.</p></noscript>
+<div class="mobile"><span>Adicional <b id="addshort"></b></span><span>Total para vocês <b id="allshort"></b></span></div><div class="grid"><div><div id="controls"><div class="quick"><button type="button" onclick="change('n','10',false)">10</button><button type="button" onclick="change('n','50',false)">50</button><button type="button" onclick="change('n','100',false)">100</button><button type="button" onclick="change('n','500',false)">500</button><button type="button" onclick="change('n','1000',false)">1000</button></div><div class="field"><label for="n">Número de vendas<input disabled type="text" id="n" inputmode="numeric" value="100"></label><input disabled type="range" id="rn" min="0" max="10000" step="1" value="100" aria-label="Número de vendas"></div>
+<div class="field"><label for="a">Atacado por unidade (R$)<input disabled type="text" id="a" inputmode="decimal" value="20,00"></label><input disabled type="range" id="ra" min="0" max="200" step="0.01" value="20" aria-label="Atacado por unidade (R$)"></div>
+<div class="field"><label for="b">Embalagem (R$)<input disabled type="text" id="b" inputmode="decimal" value="5,00"></label><input disabled type="range" id="rb" min="0" max="100" step="0.01" value="5" aria-label="Embalagem (R$)"></div>
+<div class="field"><label for="m">Margem acrescentada (R$)<input disabled type="text" id="m" inputmode="decimal" value="25,00"></label><input disabled type="range" id="rm" min="0" max="300" step="0.01" value="25" aria-label="Margem acrescentada (R$)"></div>
+<div class="field"><label for="v">Preço de venda (R$)<input disabled type="text" id="v" inputmode="decimal" value="50,00"></label><input disabled type="range" id="rv" min="0" max="600" step="0.01" value="50" aria-label="Preço de venda (R$)"></div>
+<div class="field"><label for="p">Participação de vocês (%)<input disabled type="text" id="p" inputmode="numeric" value="30"></label><input disabled type="range" id="rp" min="0" max="100" step="1" value="30" aria-label="Participação de vocês (%)"></div>
+</div><button id="reset" hidden>Voltar aos valores da proposta</button><div role="alert" id="error"></div></div>
+<aside aria-live="polite"><small id="caption">Participação adicional · 100 vendas</small>
+<output id="bonus">R$ 750,00</output>
+<div class="line">Preço de venda por unidade<b id="price">R$ 50,00</b></div>
+<div class="line">Adicional por unidade<b id="unit">R$ 7,50</b></div>
+<div class="line">Vocês, por unidade<b id="each">R$ 32,50</b></div>
+<p id="count">Com 100 vendas, vocês recebem</p>
+<div class="line">Produtos no atacado<b id="prod">R$ 2.000,00</b></div>
+<div class="line">Embalagens<b id="pack">R$ 500,00</b></div>
+<div class="line"><span id="share">Participação de 30%</span><b id="extra">R$ 750,00</b></div>
+<div class="line total">Total para vocês<b id="total">R$ 3.250,00</b></div>
+<p id="mine">Minha parcela da margem (70%) seria de R$ 1.750,00.</p></aside></div>
+<p class="note">O total inclui produto, embalagem e participação adicional. A simulação não calcula lucro líquido. Frete, impostos, taxas e custos de divulgação ficam fora desta conta.</p>
+</section>
+<footer><strong>Ananda Barros</strong><br>Coprodutora digital</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),put=(k,v)=>el(k).textContent=v;
+const defs=[['n','Número de vendas',100,10000],['a','Atacado por unidade (R$)',20,200],['b','Embalagem (R$)',5,100],['m','Margem acrescentada (R$)',25,300],['v','Preço de venda (R$)',50,600],['p','Participação de vocês (%)',30,100]];
+function daProposta(){const h=/^#c-(\d{1,8})-(\d{1,8})-(\d{1,8})-(\d{1,3})-(\d{1,7})$/.exec(location.hash);if(!h)return;
+ const [v,a,b,p,n]=h.slice(1).map(Number);if(v<a+b||p>100||n<1||n>1000000)return;
+ const i={n,a:a/100,b:b/100,m:(v-a-b)/100,v:v/100,p};for(const d of defs)d[2]=i[d[0]]}
+daProposta();onhashchange=()=>{daProposta();el('reset').click()};
+const money=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),num=n=>n.toLocaleString('pt-BR');
+let x={};const cash=k=>'abmv'.includes(k);
+function paint(skip){
+ for(const [k,l,d,max] of defs){const v=x[k]/(cash(k)?100:1),r=el('r'+k);r.max=Math.max(max,v);r.value=v;if(skip!==k)el(k).value=cash(k)?v.toFixed(2).replace('.',','):v}
+ const {n,a,b,m,v,p}=x,t=Math.round(m*p/100),sales=num(n)+(n===1?' venda':' vendas');
+ put('caption','Participação adicional · '+sales);put('count','Com '+sales+', vocês recebem');put('share','Participação de '+p+'%');
+ for(let [k,y] of Object.entries({addshort:n*t,allshort:(a+b+t)*n,bonus:n*t,price:v,unit:t,each:a+b+t,prod:a*n,pack:b*n,extra:t*n,total:(a+b+t)*n}))put(k,money(y));
+ put('mine','Minha parcela da margem ('+(100-p)+'%) seria de '+money((m-t)*n)+' no total, ou '+money(m-t)+' por unidade.');
+}
+function change(k,val,typing){
+ let s=val.trim().replace(',','.'),z=Number(s);
+ if(!(cash(k)?/^\d+([.]\d{0,2})?$/:/^\d+$/).test(s)||z>(k==='p'?100:k==='n'?1000000:1000000)){put('error','Confira o valor. Use números positivos ou zero, até 100% para a participação.');return}
+ let y=Math.round(z*(cash(k)?100:1));
+ if(k==='v'&&y<x.a+x.b){put('error','O preço precisa cobrir o produto e a embalagem. A simulação mantém o último preço válido.');return}
+ put('error','');x[k]=y;if(k==='v')x.m=y-x.a-x.b;else x.v=x.a+x.b+x.m;paint(typing?k:null)
+}
+for(const [k,l,d,max] of defs){
+
+ el(k).oninput=e=>change(k,e.target.value,true);el(k).onblur=()=>{paint();put('error','')};el(k).onfocus=e=>e.target.select();el('r'+k).oninput=e=>change(k,e.target.value,false)
+}
+el('reset').onclick=()=>{for(const [k,l,d] of defs)x[k]=Math.round(d*(cash(k)?100:1));put('error','');paint()};el('reset').click();
+for(const [k] of defs){el(k).disabled=false;el('r'+k).disabled=false}
+el('reset').hidden=false;
+document.documentElement.classList.add('active');
+</script></body></html>
