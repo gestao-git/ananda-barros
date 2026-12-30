@@ -351,7 +351,10 @@ html{scroll-behavior:smooth}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.wpl-cartao{transition:none}}
 @media (min-width:768px){[class*="sessao6_faixa__"]{aspect-ratio:16/9;height:auto!important;max-height:none!important;min-height:0!important}}
 
-.cx-veu{position:fixed;inset:0;z-index:59;background:#c3cb0c;pointer-events:none;animation:cxveu .5s ease 3.5s forwards}@keyframes cxveu{to{opacity:0;visibility:hidden}}
+/* abertura: a foto da caixa ja vem na pagina e afasta o zoom desde o primeiro instante; caixa3d.js continua do mesmo ponto */
+.cx-veu{position:fixed;inset:0;z-index:59;overflow:hidden;background:#c3cb0c;pointer-events:none;animation:cxveu .6s ease 7s forwards}@keyframes cxveu{to{opacity:0;visibility:hidden}}
+.cx-ini{position:absolute;left:50%;top:50%;height:max(145vh,142.6vw);aspect-ratio:967/1231;transform:translate(-50%,-50%) rotate(-.05rad) scale(1.06);animation:cxzoom 5s linear both;will-change:transform}@keyframes cxzoom{from{transform:translate(-50%,-50%) rotate(-.05rad) scale(1.3)}}
+.cx-ini img{position:absolute;inset:0;width:100%;height:100%;max-width:none}.cx-nitida{opacity:0;transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){.cx-veu{display:none}}
 
 /* rodape: monte de chocolates da caixa no lugar da paisagem */

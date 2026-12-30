@@ -2,8 +2,10 @@
 (() => {
   const fontes = document.querySelector('.cx-fontes'), raiz = document.documentElement;
   if (!fontes || scrollY > 80 || matchMedia('(prefers-reduced-motion: reduce)').matches) { document.querySelector('.cx-veu')?.remove(); return; }
-  const [cheia, vazia, frente, folha] = fontes.querySelectorAll('img');
-  Promise.all([cheia, vazia, frente, folha].map(i => { i.loading = 'eager'; return i.decode(); })).then(iniciar).catch(() => { raiz.classList.remove('tem3d'); document.querySelector('.cx-veu')?.remove(); });
+  const veu = document.querySelector('.cx-veu'), ini = veu.querySelector('.cx-ini'), cheia = veu.querySelector('.cx-nitida'), [vazia, frente, folha] = fontes.querySelectorAll('img');
+  // o limite de espera fica no CSS (.cx-veu some sozinho): se ele ja comecou a sumir, a pagina segue sem a animacao
+  const desiste = () => { raiz.classList.remove('tem3d'); veu.animate([{ opacity: getComputedStyle(veu).opacity }, { opacity: 0 }], { duration: 500, fill: 'forwards' }).onfinish = () => veu.remove(); };
+  Promise.all([cheia, vazia, frente, folha].map(i => { i.loading = 'eager'; return i.decode(); })).then(() => { if (+getComputedStyle(veu).opacity < 1) return desiste(); veu.style.animation = 'none'; iniciar(); }).catch(desiste);
 
   function iniciar() {
     let semente = 11; const rnd = () => ((semente = (semente * 16807) % 2147483647) / 2147483647), entre = (a, b) => a + (b - a) * rnd();
@@ -25,11 +27,11 @@
     let vw, vh, base, R0;
     function medir() {
       vw = raiz.clientWidth; vh = innerHeight; tela.width = vw * dpr; tela.height = vh * dpr; tela.style.height = vh + 'px';
-      base = { h0: Math.max(vh * 1.45, vw / razao * 1.12), h1: Math.min(vh * .78, vw * 1.06 / razao) }; R0 = base.h1 * razao * (celular ? .112 : .1);
+      base = { h0: ini.offsetHeight || base.h0, h1: Math.min(vh * .78, vw * 1.06 / razao) }; R0 = base.h1 * razao * (celular ? .112 : .1);
     }
 
     // ---------- estado
-    let fase = 'cheia', t = 0, tD = 0, opac = 0, antes = 0, viva = true, veu = document.querySelector('.cx-veu'), CX = { x: 0, y: 0, h: 1, a: 0 };
+    let fase = 'cheia', t = 0, tD = 0, opac = 0, antes = 0, viva = true, s0 = 0, CX = { x: 0, y: 0, h: 1, a: 0 };
     const ponto = (u, v) => { const x = (u - .5) * CX.h * razao, y = (v - .5) * CX.h, s = Math.sin(CX.a), o = Math.cos(CX.a); return [CX.x + x * o - y * s, CX.y + x * s + y * o]; };
 
     function simular(dt) {
@@ -70,16 +72,18 @@
     function quadro(agora) {
       if (!viva) return; requestAnimationFrame(quadro);
       const dt = Math.min(.05, (agora - antes) / 1000 || .016); antes = agora; t += dt;
-      // 0 a 0,5 s: tela cheia | 0,5 a 1,3 s: encolhe um pouco | 0,85 a 1,75 s: vira | a queda comeca antes de a virada acabar
-      const chega = 1 - (1 - lim(t / .4)) ** 3, enc = suave((t - .5) / .8), vira = suave((t - .85) / .9);
+      if (!s0) { const m = new DOMMatrix(getComputedStyle(ini).transform); s0 = Math.hypot(m.a, m.b); ini.style.animation = 'none'; t = 0; }
+      // o zoom ja vem se afastando da abertura | 0,15 a 1,15 s: encolhe | 0,6 a 1,5 s: vira | a queda comeca antes de a virada acabar
+      const zoom = Math.max(1.06, s0 - .048 * t), enc = suave((t - .15) / 1), vira = suave((t - .6) / .9);
       if (fase === 'cheia' && vira > .72) fase = 'derrama';
       if (fase !== 'cheia') tD += dt;
       if (fase === 'derrama' && (tD > 2.6 || scrollY > vh * .9)) { fase = 'some'; raiz.classList.remove('tem3d'); }
-      opac = fase === 'some' ? Math.max(0, opac - dt / 1.1) : Math.min(1, opac + dt / .22); tela.style.opacity = suave(opac);
-      if (veu && opac >= 1) { veu.remove(); veu = null; }
+      opac = fase === 'some' ? Math.max(0, opac - dt / 1.1) : Math.min(1, opac + dt / .18); tela.style.opacity = suave(opac);
+      if (opac >= 1 && veu.isConnected) veu.remove();
       if (fase === 'some' && opac <= .002) { viva = false; tela.remove(); return; }
       const solto = fase !== 'cheia', sobe = suave((tD - 1.35) / .95) * vh * 1.05, sacode = solto ? Math.sin(tD * 19) * .026 * suave(tD * 4) * (1 - suave((tD - .8) / .6)) : 0;
-      CX.h = Math.exp(mix(Math.log(base.h0 * (.88 + .12 * chega)), Math.log(base.h1), enc)); CX.x = vw / 2; CX.y = mix(vh * .5, vh * .41, enc) - sobe + sacode * vh * .25; CX.a = PI * vira + sacode - .05 * (1 - enc); CX.sk = 0;
+      CX.h = Math.exp(mix(Math.log(base.h0 * zoom), Math.log(base.h1), enc)); CX.x = vw / 2; CX.y = mix(vh * .5, vh * .41, enc) - sobe + sacode * vh * .25; CX.a = PI * vira + sacode - .05 * (1 - enc); CX.sk = 0;
+      if (veu.isConnected) ini.style.transform = `translate(-50%, -50%) translateY(${CX.y - vh / 2}px) rotate(${CX.a}rad) scale(${CX.h / base.h0})`;
       if (solto) { const n = Math.ceil(dt / .006); for (let i = 0; i < n; i++) simular(dt / n); }
 
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, vw, vh); c.imageSmoothingQuality = 'high';
@@ -90,8 +94,8 @@
     }
     let ult = innerWidth; addEventListener('resize', () => { if (viva && innerWidth !== ult) { ult = innerWidth; medir(); } });
     document.body.append(tela); raiz.classList.add('tem3d'); medir();
-    // desenha tudo uma vez, invisivel, para nao engasgar na hora da queda; so comeca com a pagina carregada
+    // desenha tudo uma vez, invisivel, para nao engasgar na hora da queda
     let aquece = 0; const prepara = () => { c.globalAlpha = .01; for (const i of [cheia, vazia, frente, folha]) c.drawImage(i, 0, 0, vw, vh); c.globalAlpha = 1; if (++aquece < 6) requestAnimationFrame(prepara); else { antes = performance.now(); requestAnimationFrame(quadro); } };
-    const comeca = () => requestAnimationFrame(prepara); document.readyState === 'complete' ? comeca() : (addEventListener('load', comeca, { once: true }));
+    requestAnimationFrame(prepara);
   }
 })();
