@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Calculadora de ganhos | Ananda Barros</title>
+<meta name="description" content="Simule quanto você poderia receber com 50% do lucro das vendas.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffbf5;color:#391c19;font:16px/1.58 Arial,sans-serif}
+main,header{width:min(1020px,91%);margin:auto}header,.row,.controls label,.quick{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{padding:22px 0}header strong,footer strong{font:italic 25px Georgia,serif}
+.tag{font:bold 11px/1.45 Arial,sans-serif;letter-spacing:1.7px;text-transform:uppercase;color:#923347}
+h1,h2,h3,p{margin:0}h1,h2,h3,.sum{font:normal 48px/1.04 Georgia,serif;letter-spacing:-.035em}
+.hero{overflow:hidden;position:relative;background:#f9d8d3;padding:clamp(24px,5vw,60px);border-radius:24px;isolation:isolate}
+h1{font-size:clamp(42px,5.6vw,69px);max-width:72%}em{color:#963048}.hero p{max-width:58%;margin:22px 0;font-size:18px}
+a{display:inline-block;text-decoration:none;color:#fff9ed;background:#3b1b19;padding:13px 22px;border-radius:30px;font-weight:bold;font-size:15px}
+.art{position:absolute;top:50%;right:6%;transform:translateY(-50%) rotate(14deg);width:24%;background:#35150a;box-shadow:inset 0 2px #ab5a39,2px 6px #3e1c11,4px 9px #542414,9px 17px 16px #65281955;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:5px;border-radius:6px;z-index:-1}
+.art i{aspect-ratio:1;border-radius:5%;background:linear-gradient(135deg,#a46041,#632b17 65%);box-shadow:inset 2px 2px 2px #d5997355,inset -3px -4px 4px #321006;display:grid;place-items:center}
+.art i:before{content:'';width:72%;aspect-ratio:1;background:linear-gradient(155deg,#874129,#591f10);box-shadow:0 2px 3px #361004,0 -1px 1px #cc895d;border-radius:9%}
+.band{position:absolute;top:32%;width:104%;left:-2%;height:36%;display:grid;place-items:center;background:linear-gradient(90deg,#90253c,#b03651 8%,#a12843 90%,#802135);color:#ffe5d8;font:italic clamp(27px,5vw,60px) Georgia;box-shadow:0 5px 3px #23080755}
+.intro,footer{max-width:745px;margin:46px auto;font-size:18px}.intro p+p,footer p{margin-top:14px}
+.roles{border-block:1px solid #e4cec4;padding:32px 0;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+h3{font-size:27px;margin:9px 0 12px}.roles p{color:#63443b}
+section{margin-top:24px;scroll-margin-top:20px}h2{font-size:clamp(35px,5vw,47px);margin:8px 0 16px}section>p{max-width:760px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start;margin-top:25px}
+.controls{min-width:0}.controls label{font-weight:bold;font-size:15px}input,button{color:inherit;border:1px solid #d8c4ba;background:#fffdfa;font:inherit;border-radius:10px;min-height:43px}
+input[type=text]{width:110px;text-align:right;padding:7px 10px;font-size:16px;font-weight:bold;flex-shrink:0}
+input[type=range]{width:100%;cursor:pointer;accent-color:#9f3149;touch-action:pan-y;margin:0;min-height:37px;display:block}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ce625c;outline-offset:2px}
+.quick{gap:6px;margin-bottom:20px}.quick button{flex:1;padding:2px;cursor:pointer;font-weight:bold;font-size:14px}
+button[aria-pressed=true],button:hover{background:#f9d8d3;border-color:#ae4356}
+.details{font-size:14px;color:#72554d;line-height:1.45;margin:3px 0 12px}#reset{padding:8px 15px;cursor:pointer}
+aside{background:#391b1a;color:#fff7ef;border-radius:20px;padding:clamp(20px,3vw,34px);min-width:0}
+aside .tag,.sum{color:#ffbebd}.sum{display:block;font-size:clamp(34px,4.6vw,56px);margin:12px 0;overflow-wrap:anywhere}
+#unit{margin-bottom:20px;color:#f9ddd3}.row{padding:12px 0;border-top:1px solid #ffffff29;flex-wrap:wrap;font-size:15px}.row b{font-variant-numeric:tabular-nums}.pink{color:#ffc8c6}
+#loss{color:#ffd8be;margin-top:12px}#error{color:#99223a;font-size:14px}.note{font-size:14px;color:#72554d;margin:18px 0}.mini{display:none}footer{padding-top:28px;border-top:1px solid #dfc9be}footer strong{display:block;margin-top:20px}
+@media(max-width:740px){header strong{font-size:21px}header .tag{font-size:9px;letter-spacing:1px}.hero{padding:26px 20px}.hero p,h1{max-width:100%}.hero p{font-size:16px}.art{right:2%;top:auto;bottom:-31px;width:91px;transform:rotate(17deg);gap:1px;padding:2px}.band{font-size:23px}.hero a{padding:12px 15px;font-size:14px}.intro,footer{margin:32px auto;font-size:16px}.roles,.calc{grid-template-columns:1fr;gap:22px}section{margin-top:32px}.calc{display:block}.roles{padding:24px 0}h3{margin:4px 0 8px}.mini{display:flex;position:sticky;top:5px;margin-bottom:18px;background:#f9d8d3;border-radius:14px;padding:12px 14px;align-items:center;justify-content:space-between;gap:10px;font-size:14px;z-index:3}.mini b{font-size:20px}aside{margin-top:18px}input{scroll-margin-top:85px}input[type=range]{min-height:45px}.details{font-size:13px}}
+@media(max-width:365px){.art{display:none}header .tag{max-width:115px;text-align:right}h1{font-size:37px}}
+footer{max-width:none}</style></head>
+<body><header><strong>Ananda Barros</strong><span class="tag">Calculadora de ganhos</span></header>
+<main><section id="simular">
+<span class="tag">Sua participação &nbsp; / &nbsp; 50%</span>
+<h2>Quanto você poderia receber?</h2>
+<p id="aviso" class="details" hidden>Os campos já vêm com os valores fictícios do convite. Arraste os controles ou digite para testar outros.</p>
+<div class="calc">
+<div class="mini">Sua parte no mês <b id="short">—</b></div>
+<div class="controls">
+<div id="fields"></div>
+<div id="error" role="alert"></div>
+<button type="button" id="reset">Limpar valores</button></div>
+<aside aria-live="polite">
+<span class="tag">Sua parte no mês · 50%</span>
+<output id="result" class="sum">—</output>
+<p id="unit">—</p>
+<div class="row">Unidades vendidas <b id="count">—</b></div>
+<div class="row">Faturamento <b id="gross">—</b></div>
+<div class="row">Custos e despesas <b id="cost">—</b></div>
+<div class="row">Resultado do mês <b id="profit">—</b></div>
+<div class="row pink"><strong>Você recebe</strong> <b id="her">—</b></div>
+<div class="row">Minha parte <b id="me">—</b></div>
+<p id="loss" hidden>Não há lucro para dividir neste cenário. Você não precisa cobrir a diferença.</p>
+</aside></div>
+<p class="note">A simulação é uma estimativa. O repasse depende das vendas e dos custos reais do mês.</p>
+</section>
+<footer><strong>Ananda Barros</strong>Coprodutora digital</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const defs=[
+['n','Unidades vendidas por mês',null,5000,''],
+['v','Preço de venda por unidade (R$)',null,200,''],
+['a','Custo total por unidade (R$)',null,150,''],
+['f','Despesas mensais (R$) · opcional',null,20000,'Inclua apenas despesas que ainda não entraram no custo por unidade.']];
+const fmt=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),out=(id,s)=>$(id).textContent=s;
+const x={};
+// o link do convite traz preco, custo e despesas em centavos e a quantidade: #c-preco-custo-despesas-quantidade
+let ini={};
+function doConvite(){
+ const h=/^#c-(\d{1,9})-(\d{1,9})-(\d{1,9})-(\d{1,7})$/.exec(location.hash),m=h&&h.slice(1).map(Number);
+ ini=m&&m[3]>0&&m[3]<=1e6&&m[0]<=1e8&&m[1]<=1e8&&m[2]<=1e8?{v:m[0],a:m[1],f:m[2],n:m[3]}:{};
+ $('aviso').hidden=!('n' in ini);$('reset').textContent='n' in ini?'Voltar aos valores do convite':'Limpar valores';
+}
+function paint(skip){
+ for(const [k,l,d,max] of defs){
+ const v=k==='n'?x[k]:x[k]/100,r=$('r'+k);
+ r.max=Math.max(max,v);r.value=v;if(k!==skip)$(k).value=x[k]===null?"":k==='n'?String(v):v.toFixed(2).replace('.',',');
+ }
+ for(const e of document.querySelectorAll('.quick button'))e.setAttribute('aria-pressed',String(+e.value===x.n));
+ if(x.n===null||x.a===null||x.v===null){
+ for(const id of ['short','result','count','gross','cost','profit','her','me'])out(id,'—');
+ out('unit','Preencha a quantidade, o preço e o custo por unidade.');$('loss').hidden=true;return;
+ }
+ const {n,v,a,f}=x,gross=n*v,cost=n*a+(f||0),profit=gross-cost;
+ const her=Math.round(Math.max(0,profit)/2),me=Math.max(0,profit)-her;
+ for(const [id,val] of Object.entries({result:her,short:her,gross,cost,profit,her,me}))out(id,fmt(val));
+ out('count',n.toLocaleString('pt-BR'));out('unit',n?fmt(her/n)+' por unidade, em média':'Nenhuma unidade vendida');
+ $('loss').hidden=profit>0;
+}
+function update(k,value,typing){
+ let s=value.trim().replace(',','.');
+ if(!s){x[k]=null;out('error','');paint(typing?k:null);return}
+ if(!(k==='n'?/^\d+$/:/^\d+([.]\d{0,2})?$/).test(s)||Number(s)>1000000){out('error','Use um valor entre 0 e 1 milhão. A simulação mantém o último valor válido.');return}
+ out('error','');x[k]=Math.round(Number(s)*(k==='n'?1:100));paint(typing?k:null)
+}
+for(const [k,l,d,max,hint] of defs){
+ const block=document.createElement('div');
+ block.innerHTML='<label for="'+k+'">'+l+'<input type="text" placeholder="—" id="'+k+'" inputmode="'+(k==='n'?'numeric':'decimal')+'"></label><input id="r'+k+'" type="range" min="0" max="'+max+'" step="'+(k==='n'||k==='f'?1:0.01)+'" aria-label="'+l+'">'+(hint?'<p class="details">'+hint+'</p>':'');
+ $('fields').append(block);
+ if(k==='n'){const line=document.createElement('div');line.className='quick';for(const num of [50,100,500,1000,5000]){
+ const btn=document.createElement('button');btn.type='button';btn.value=num;btn.textContent=num.toLocaleString('pt-BR');btn.onclick=()=>update('n',btn.value,false);line.append(btn)}
+ block.append(line)}
+ $(k).onfocus=e=>e.target.select();$(k).oninput=e=>update(k,e.target.value,true);$(k).onblur=()=>{paint();out('error','')};$('r'+k).oninput=e=>update(k,e.target.value,false);
+}
+$('reset').onclick=()=>{for(const [k,l,d] of defs)x[k]=ini[k]??null;out('error','');paint()};
+onhashchange=()=>{doConvite();$('reset').click()};onhashchange();
+</script></body></html>
