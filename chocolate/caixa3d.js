@@ -1,11 +1,34 @@
 // Abertura com fotografias recortadas: a caixa toma a tela, encolhe um pouco, vira e derrama os chocolates, que somem. Tudo por tempo, sem rolagem.
 (() => {
   const fontes = document.querySelector('.cx-fontes'), raiz = document.documentElement;
-  if (!fontes || scrollY > 80 || matchMedia('(prefers-reduced-motion: reduce)').matches) { document.querySelector('.cx-veu')?.remove(); return; }
-  const veu = document.querySelector('.cx-veu'), ini = veu.querySelector('.cx-ini'), cheia = veu.querySelector('.cx-nitida'), [vazia, frente, folha] = fontes.querySelectorAll('img');
+  // durante a abertura as secoes de baixo ficam fora da montagem (html.abre); depois entram uma por vez, ou todas juntas se a pessoa rolar
+  const secoes = [...document.querySelectorAll('main > section')].slice(1), gestos = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  let montada = !raiz.classList.contains('abre');
+  const segura = () => { secoes.forEach(x => { x.style.display = 'none'; }); raiz.classList.remove('abre'); };
+  const tudo = () => { if (montada) return; montada = true; raiz.classList.remove('abre'); secoes.forEach(x => { x.style.display = ''; }); };
+  const aosPoucos = () => { if (montada) return; const x = secoes.find(x => x.style.display); if (!x) { montada = true; return; } x.style.display = ''; setTimeout(aosPoucos, 60); };
+  if (!montada) segura();
+  gestos.forEach(g => addEventListener(g, tudo, { once: true, passive: true, capture: true }));
+  if (!fontes || scrollY > 80 || matchMedia('(prefers-reduced-motion: reduce)').matches) { tudo(); document.querySelector('.cx-veu')?.remove(); return; }
+  const veu = document.querySelector('.cx-veu'), ini = veu.querySelector('.cx-ini'), nitida = veu.querySelector('.cx-nitida');
   // o limite de espera fica no CSS (.cx-veu some sozinho): se ele ja comecou a sumir, a pagina segue sem a animacao
-  const desiste = () => { raiz.classList.remove('tem3d'); veu.animate([{ opacity: getComputedStyle(veu).opacity }, { opacity: 0 }], { duration: 500, fill: 'forwards' }).onfinish = () => veu.remove(); };
-  Promise.all([cheia, vazia, frente, folha].map(i => { i.loading = 'eager'; return i.decode(); })).then(() => { if (+getComputedStyle(veu).opacity < 1) return desiste(); veu.style.animation = 'none'; iniciar(); }).catch(desiste);
+  const desiste = () => { tudo(); raiz.classList.remove('tem3d'); veu.animate([{ opacity: getComputedStyle(veu).opacity }, { opacity: 0 }], { duration: 500, fill: 'forwards' }).onfinish = () => veu.remove(); };
+  veu.addEventListener('animationstart', e => { if (e.animationName === 'cxveu') tudo(); });
+  // as fotos sao abertas em segundo plano a partir do arquivo (createImageBitmap de um <img> abre na linha principal e trava o zoom)
+  const abre = async i => {
+    i.loading = 'eager'; if (!i.complete) await new Promise((s, n) => { i.onload = s; i.onerror = n; });
+    const u = i.currentSrc || i.src;
+    try {
+      if (!u.startsWith('data:')) return await createImageBitmap(await (await fetch(u)).blob());
+      const t = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(t.length); for (let k = 0; k < t.length; k++) a[k] = t.charCodeAt(k);
+      return await createImageBitmap(new Blob([a], { type: 'image/webp' }));
+    } catch { await i.decode(); return createImageBitmap(i); }
+  };
+  let cheia, vazia, frente, folha;
+  // se a foto grande demorar mais de 3,5 s, a animacao segue com a pequena que ja esta na tela
+  const espera = new Promise(s => setTimeout(s, 3500)).then(() => abre(ini.querySelector('img')));
+  Promise.all([Promise.race([abre(nitida), espera]), ...[...fontes.querySelectorAll('img')].map(abre)])
+    .then(l => { [cheia, vazia, frente, folha] = l; if (+getComputedStyle(veu).opacity < 1) return desiste(); veu.style.animation = 'none'; iniciar(); }).catch(desiste);
 
   function iniciar() {
     let semente = 11; const rnd = () => ((semente = (semente * 16807) % 2147483647) / 2147483647), entre = (a, b) => a + (b - a) * rnd();
@@ -13,7 +36,7 @@
     const tela = document.createElement('canvas'); tela.className = 'cx3d'; tela.setAttribute('aria-hidden', 'true'); const c = tela.getContext('2d');
     const celular = innerWidth < 768, dpr = Math.min(devicePixelRatio || 1, 2), LADO = 256;
     // medidas da foto, em fracoes da imagem (geradas por recorta.py)
-    const F = JSON.parse(fontes.dataset.medidas), razao = cheia.naturalWidth / cheia.naturalHeight;
+    const F = JSON.parse(fontes.dataset.medidas), razao = cheia.width / cheia.height;
     const REDONDO = [1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0]; // trufas e rocher rolam livres; os outros assentam na base
 
     const N = celular ? 34 : 66, pecas = [];
@@ -73,14 +96,14 @@
       if (!viva) return; requestAnimationFrame(quadro);
       const dt = Math.min(.05, (agora - antes) / 1000 || .016); antes = agora; t += dt;
       if (!s0) { const m = new DOMMatrix(getComputedStyle(ini).transform); s0 = Math.hypot(m.a, m.b); ini.style.animation = 'none'; t = 0; }
-      // o zoom ja vem se afastando da abertura | 0,15 a 1,15 s: encolhe | 0,6 a 1,5 s: vira | a queda comeca antes de a virada acabar
-      const zoom = Math.max(1.06, s0 - .048 * t), enc = suave((t - .15) / 1), vira = suave((t - .6) / .9);
+      // o zoom continua o da abertura (mesma curva do CSS) | 0,05 a 1,05 s: encolhe | 0,5 a 1,4 s: vira | a queda comeca antes de a virada acabar
+      const zoom = 1.06 + (s0 - 1.06) * Math.exp(-1.1 * t), enc = suave((t - .05) / 1), vira = suave((t - .5) / .9);
       if (fase === 'cheia' && vira > .72) fase = 'derrama';
       if (fase !== 'cheia') tD += dt;
       if (fase === 'derrama' && (tD > 2.6 || scrollY > vh * .9)) { fase = 'some'; raiz.classList.remove('tem3d'); }
       opac = fase === 'some' ? Math.max(0, opac - dt / 1.1) : Math.min(1, opac + dt / .18); tela.style.opacity = suave(opac);
       if (opac >= 1 && veu.isConnected) veu.remove();
-      if (fase === 'some' && opac <= .002) { viva = false; tela.remove(); return; }
+      if (fase === 'some' && opac <= .002) { viva = false; tela.remove(); aosPoucos(); return; }
       const solto = fase !== 'cheia', sobe = suave((tD - 1.35) / .95) * vh * 1.05, sacode = solto ? Math.sin(tD * 19) * .026 * suave(tD * 4) * (1 - suave((tD - .8) / .6)) : 0;
       CX.h = Math.exp(mix(Math.log(base.h0 * zoom), Math.log(base.h1), enc)); CX.x = vw / 2; CX.y = mix(vh * .5, vh * .41, enc) - sobe + sacode * vh * .25; CX.a = PI * vira + sacode - .05 * (1 - enc); CX.sk = 0;
       if (veu.isConnected) ini.style.transform = `translate(-50%, -50%) translateY(${CX.y - vh / 2}px) rotate(${CX.a}rad) scale(${CX.h / base.h0})`;
@@ -94,8 +117,13 @@
     }
     let ult = innerWidth; addEventListener('resize', () => { if (viva && innerWidth !== ult) { ult = innerWidth; medir(); } });
     document.body.append(tela); raiz.classList.add('tem3d'); medir();
-    // desenha tudo uma vez, invisivel, para nao engasgar na hora da queda
-    let aquece = 0; const prepara = () => { c.globalAlpha = .01; for (const i of [cheia, vazia, frente, folha]) c.drawImage(i, 0, 0, vw, vh); c.globalAlpha = 1; if (++aquece < 6) requestAnimationFrame(prepara); else { antes = performance.now(); requestAnimationFrame(quadro); } };
+    // desenha cada foto antes, invisivel, uma por quadro e com a mesma qualidade da cena, para nao engasgar na troca nem na queda
+    let aquece = 0; const lista = [cheia, vazia, frente, folha], prepara = () => {
+      const i = lista[aquece % 4]; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.imageSmoothingQuality = 'high'; c.globalAlpha = .01;
+      if (aquece < 4) { const h = i === cheia ? base.h0 * 1.2 : base.h1; c.drawImage(i, 0, 0, h * razao, h); } else if (aquece < 8) c.drawImage(i, 0, 0, base.h1 * razao, base.h1);
+      if (i === folha) for (let k = 0; k < 24; k++) recorte(k % 12, k / 12 | 0, R0 * 2.12);
+      c.globalAlpha = 1; if (++aquece < 10) requestAnimationFrame(prepara); else { antes = performance.now(); requestAnimationFrame(quadro); }
+    };
     requestAnimationFrame(prepara);
   }
 })();
